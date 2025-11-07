@@ -50,7 +50,7 @@ void PackageZipper::writeEntry(const std::string& name, const void* content, std
   fileInfo.version_madeby = MZ_VERSION_MADEBY;
   fileInfo.compression_method = MZ_COMPRESS_METHOD_STORE;
   fileInfo.flag = MZ_ZIP_FLAG_UTF8;
-  fileInfo.external_fa = 010655 << 16;
+  fileInfo.external_fa = 010644 << 16;
 
   int res = mz_zip_writer_entry_open(m_zip, &fileInfo);
   assert(res == MZ_OK);
