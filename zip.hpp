@@ -1,0 +1,17 @@
+#pragma once
+
+#include <string>
+
+class PackageZipper {
+  public:
+    PackageZipper(const std::string& filename);
+    PackageZipper(const PackageZipper&) = delete;
+    PackageZipper(PackageZipper&&);
+    ~PackageZipper();
+
+    void writeEntry(const std::string& name, const void* content, std::size_t length);
+
+    private:
+      void* m_stream = nullptr;
+      void* m_zip = nullptr;
+};
