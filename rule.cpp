@@ -14,8 +14,13 @@ bool ExcludeRule::matches(const std::filesystem::path &p) {
     return p.extension().string() == content;
 
   case RuleType::REGEX: {
-    std::regex re(content);
-    return std::regex_match(p.string(), re);
+    try {
+      std::regex re(content);
+      return std::regex_match(p.string(), re);
+    } catch (...) {
+      std::println("WARNING: Invalid regex rule: '{}'!", content);
+      return false;
+    }
   }
 
   case RuleType::DIRNAME: {

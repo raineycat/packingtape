@@ -9,7 +9,7 @@ class PackageZipper {
     PackageZipper(PackageZipper&&);
     ~PackageZipper();
 
-    void writeEntry(const std::string& name, const void* content, std::size_t length);
+    bool writeEntry(const std::string& name, const void* content, std::size_t length);
 
     private:
       void* m_stream = nullptr;

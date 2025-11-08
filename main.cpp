@@ -10,8 +10,11 @@ int main(int argc, char **argv) {
   std::println("meow");
 
   std::filesystem::path inputFile = "packt.toml";
+  std::filesystem::path basePath = std::filesystem::current_path();
+
   if (argc > 1) {
     inputFile = argv[1];
+    basePath = inputFile.parent_path();
   }
 
   if (!std::filesystem::exists(inputFile)) {
@@ -39,13 +42,12 @@ int main(int argc, char **argv) {
 
   const auto outputFile = parse["package"]["output"].value<std::string>();
   if (outputFile.has_value()) {
-    manifest.outputFile = std::filesystem::current_path() / outputFile.value();
+    manifest.outputFile = basePath / outputFile.value();
   }
 
   const auto sourceDir = parse["package"]["source"].value<std::string>();
   if (sourceDir.has_value()) {
-    manifest.sourceDirectory =
-        std::filesystem::current_path() / sourceDir.value();
+    manifest.sourceDirectory = basePath / sourceDir.value();
   }
 
   std::vector<ExcludeRule> excludeRules;
@@ -105,7 +107,7 @@ int main(int argc, char **argv) {
 
   std::println("Packing...");
   {
-    PackageZipper zip(manifest.outputFile);
+    PackageZipper zip(manifest.outputFile.string());
 
     std::string metadata = "-= PackingTape Archive: " + manifest.packageName + " =-";
 
