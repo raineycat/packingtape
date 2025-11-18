@@ -43,11 +43,22 @@ int main(int argc, char **argv) {
   const auto outputFile = parse["package"]["output"].value<std::string>();
   if (outputFile.has_value()) {
     manifest.outputFile = basePath / outputFile.value();
+  } else {
+    manifest.outputFile = basePath / inputFile.filename().replace_extension(".zip");
   }
 
   const auto sourceDir = parse["package"]["source"].value<std::string>();
   if (sourceDir.has_value()) {
     manifest.sourceDirectory = basePath / sourceDir.value();
+  } else {
+    manifest.sourceDirectory = basePath;
+  }
+
+  const auto compressionThreshold = parse["package"]["compression"].value<std::size_t>();
+  if (compressionThreshold.has_value()) {
+    manifest.compressionThreshold = compressionThreshold.value();
+  } else {
+    manifest.compressionThreshold = 10'000;
   }
 
   std::vector<ExcludeRule> excludeRules;
@@ -123,14 +134,16 @@ int main(int argc, char **argv) {
       
       const auto fsz = ifs.tellg();
       ifs.seekg(0, std::ios::beg);
-      
-      std::println("+ {}: {}", p.string(), static_cast<std::size_t>(fsz));
+
+      bool shouldCompress = fsz >= manifest.compressionThreshold;
+      std::println("+ {}: {}{}", p.string(), static_cast<std::size_t>(fsz), shouldCompress ? "*" : "");
+
       std::vector<char> buf(fsz);
       ifs.read(buf.data(), fsz);
-      zip.writeEntry(p.string(), buf.data(), fsz);
+      zip.writeEntry(p.string(), buf.data(), fsz, shouldCompress);
     }
     
-    zip.writeEntry(".packt.txt", metadata.c_str(), metadata.length() + 1);
+    zip.writeEntry(".packt.txt", metadata.c_str(), metadata.length() + 1, false);
   }
 
   std::println("Finished!");

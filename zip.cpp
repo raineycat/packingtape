@@ -47,12 +47,12 @@ PackageZipper::~PackageZipper() {
   m_stream = nullptr;
 }
 
-bool PackageZipper::writeEntry(const std::string& name, const void* content, std::size_t size) {
+bool PackageZipper::writeEntry(const std::string& name, const void* content, std::size_t size, bool compress) {
   mz_zip_file fileInfo = {0};
   fileInfo.filename = name.c_str();
   fileInfo.modified_date = std::time(nullptr);
   fileInfo.version_madeby = MZ_VERSION_MADEBY;
-  fileInfo.compression_method = MZ_COMPRESS_METHOD_STORE;
+  fileInfo.compression_method = compress ? MZ_COMPRESS_METHOD_DEFLATE : MZ_COMPRESS_METHOD_STORE;
   fileInfo.flag = MZ_ZIP_FLAG_UTF8;
   fileInfo.external_fa = 010644 << 16;
 
